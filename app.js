@@ -1,5 +1,5 @@
 /* Wireframe only. Sample data, saved in this browser. Nothing is sent anywhere. */
-const BASE={S101:'Ananya Kapoor',S102:'Rohan Mehta',S103:'Zara Ali',S104:'Dev Nair'},ST={},FEE={admission:10000,tuition:60000},KEY='fee-wireframe-2';
+const BASE={S101:'Ananya Kapoor',S102:'Rohan Mehta',S103:'Zara Ali',S104:'Dev Nair'},ST={},FEE={admission:10000,tuition:60000},KEY='fee-wireframe-3';
 const seed=()=>({pays:[
 {id:1,amt:10000,how:'UPI (phone payment)',says:'The note says S101 (Ananya’s ID). We do not know the sender’s contact.',bank:true,state:'paid',alloc:{S101:10000}},
 {id:2,amt:20000,how:'Bank transfer',says:'From “R Mehta”. No student ID or reliable phone number.',bank:true,state:'open',why:'The bank has the money, but there is no student ID.',guess:'Maybe Rohan Mehta. Only the name matches.',need:'Ask the payer for the transaction number.',owner:'Operations'},
@@ -13,7 +13,7 @@ const seed=()=>({pays:[
 mis:[],
 people:[{n:'Asha',team:'Operations',right:'suggest'},{n:'Ravi',team:'Operations',right:'suggest'},{n:'Neha',team:'Finance',right:'approve'},{n:'Kiran',team:'Finance',right:'approve'},{n:'Sam',team:'Admin',right:'view'}],
 changes:[
-{t:'Thursday, 10 Dec, 4:00 pm',pay:3,type:'Correction',before:{S103:15000},after:{S102:15000},why:'A caller said it was for Rohan.',proof:'Phone call only',by:'Ravi (Operations)',ok:'Neha (Finance)',res:'Refused',note:'The bank’s note says Zara’s ID'},
+{t:'Thursday, 10 Dec, 4:00 pm',pay:9,type:'Allocation',before:{},after:{S104:25000},why:'Suggested student',proof:'The payer’s name is Dev Nair',by:'Ravi (Operations)',ok:'Neha (Finance)',res:'Refused',note:'A matching name is not enough'},
 {t:'Wednesday, 9 Dec, 10:00 am',pay:8,type:'Bank took money back',before:{S103:15000},after:{S103:10000},why:'Linked to Payment 3.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'},
 {t:'Wednesday, 9 Dec, 10:00 am',pay:3,type:'Allocation',before:{},after:{S103:15000},why:'The note has Zara’s ID.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'},
 {t:'Wednesday, 9 Dec, 10:00 am',pay:1,type:'Allocation',before:{},after:{S101:10000},why:'The note has Ananya’s ID.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'}],
@@ -27,7 +27,7 @@ seed().pays.forEach(s=>{const p=db.pays.find(x=>x.id===s.id);if(p)for(const k of
 const WED='Wednesday, 9 Dec, 10:00 am',THU='Thursday, 10 Dec, 4:00 pm';
 for(const x of [...db.changes,...db.log])x.t={'Sample day':WED,'Sample day, 10 am':WED,'Wednesday, 10 am':WED,'Sample day, 4 pm':THU,'Thursday, 4 pm':THU}[x.t]||x.t;
 /* What happened to each payment, with the time. */
-const FIRST={1:[[WED,'System: Gave it to Ananya. The note has Ananya’s ID.']],3:[[WED,'System: Gave it to Zara. The note has Zara’s ID.'],['Thursday, 10 Dec, 3:30 pm','Ravi (Operations): Asked to move it to Rohan.'],[THU,'Neha (Finance): Refused. The bank’s note says Zara’s ID.']],4:[[WED,'System: Ignored it. It is Payment 1 again.']],8:[[WED,'System: Linked it to Payment 3 and took ₹5,000 off.']]};
+const FIRST={1:[[WED,'System: Gave it to Ananya. The note has Ananya’s ID.']],3:[[WED,'System: Gave it to Zara. The note has Zara’s ID.']],4:[[WED,'System: Ignored it. It is Payment 1 again.']],8:[[WED,'System: Linked it to Payment 3 and took ₹5,000 off.']],9:[['Thursday, 10 Dec, 3:30 pm','Ravi (Operations): Suggested Dev Nair.'],[THU,'Neha (Finance): Refused. A matching name is not enough.']]};
 const hist=p=>{const h=p.hist&&p.hist.map(x=>typeof x==='string'?{t:'Time not saved',m:x}:x);if(h&&h[0]&&h[0].t!=='Time not saved')return h;
  const base=[{t:p.id<10?WED:p.at||'Time not saved',m:p.claim&&p.id>9?ST[p.claim]+' told us about this payment.':'Payment was added.'},...(FIRST[p.id]||[]).map(([t,m])=>({t,m}))];return h?base.concat(h.slice(1)):base};
 const addHist=(p,m)=>{p.hist=[...hist(p),{t:now(),m}]};
@@ -43,8 +43,8 @@ const STATE={paid:['Counted as paid','go'],ignored:['Same payment again, ignored
 const tag=p=>`<span class="tag ${STATE[p.state][1]}">${p.state==='paid'&&p.amt<0?'Taken off the amount paid':STATE[p.state][0]}</span>`;
 /* The six steps every payment goes through. stepOf says where a payment is now. */
 const STEPS=['Payment comes in','Is it a new payment?','Is the money in the bank?','Do we know the student?','Is it approved, if needed?','Counted as paid'];
-const stepOf=p=>p.state==='ignored'?2:p.state==='closed'?3:p.fix||p.state==='review'?5:p.state==='paid'?6:p.bank?4:3;
-const mini=p=>{const n=stepOf(p);return `<span class="mini" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${i+1<n?'go':i+1===n?'now':''}"></i>`).join('')}</span><span class="dim">${p.fix?'Correction stuck':p.state==='closed'?'Stopped':'Stuck'} at step ${n} of 6: ${STEPS[n-1]}</span>`};
+const stepOf=p=>p.state==='ignored'?2:p.state==='closed'?3:p.state==='review'?5:p.state==='paid'?6:p.bank?4:3;
+const mini=p=>{const n=stepOf(p);return `<span class="mini" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${i+1<n?'go':i+1===n?'now':''}"></i>`).join('')}</span><span class="dim">${p.state==='closed'?'Stopped':'Stuck'} at step ${n} of 6: ${STEPS[n-1]}</span>`};
 const paidBy=s=>db.pays.filter(p=>p.state==='paid').reduce((t,p)=>t+(p.alloc[s]||0),0);
 const options=sel=>'<option value="">Choose a student</option>'+Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v)} (${k})</option>`).join('');
 const reset=()=>{db=seed();save();location.reload()};
