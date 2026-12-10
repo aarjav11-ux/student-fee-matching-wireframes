@@ -1,0 +1,26 @@
+/* Wireframe only. Sample data, saved in this browser. Nothing is sent anywhere. */
+const ST={S101:'Ananya Kapoor',S102:'Rohan Mehta',S103:'Zara Ali',S104:'Dev Nair'},FEE={admission:10000,tuition:60000},KEY='fee-wireframe-1';
+const seed=()=>({pays:[
+{id:1,amt:10000,how:'UPI (phone payment)',says:'The note says S101 (Ananya’s ID). We do not know the sender’s contact.',bank:true,state:'paid',alloc:{S101:10000}},
+{id:2,amt:20000,how:'Bank transfer',says:'From “R Mehta”. No student ID or reliable phone number.',bank:true,state:'open',why:'No student ID',guess:'Rohan Mehta. Weak: name only',need:'Transaction number from payer',owner:'Operations'},
+{id:3,amt:15000,how:'UPI (phone payment)',says:'The note says S103 (Zara’s ID).',bank:true,state:'paid',alloc:{S103:15000}},
+{id:4,amt:10000,how:'UPI (phone payment)',says:'Came in again with the same transaction number as Payment 1.',bank:true,state:'ignored'},
+{id:5,amt:10000,how:'Cash',says:'A counsellor says they took cash. No proof that it reached the bank.',bank:false,cash:true,state:'open',why:'Cash is not confirmed',guess:'No student named',need:'Student name and proof of deposit',owner:'Finance'},
+{id:6,amt:30000,how:'Bank transfer',says:'The note says “S101 15000 / S104 15000”.',bank:true,split:true,state:'open',why:'One payment for two students',guess:'Ananya ₹15,000 and Dev ₹15,000',need:'Someone to confirm the split',owner:'Operations'},
+{id:7,amt:20000,how:'Screenshot',says:'Uploaded for S102 (Rohan). The bank does not have this payment.',bank:false,claim:'S102',state:'open',why:'Bank has no record',guess:'Rohan sent a screenshot',need:'A matching bank record',owner:'Operations'},
+{id:8,amt:-5000,how:'Money taken back',says:'The bank took back part of Payment 3 (Zara’s).',bank:true,state:'paid',alloc:{S103:-5000}},
+{id:9,amt:25000,how:'Bank transfer',says:'From “Dev Nair”. No student ID or other proof.',bank:true,state:'open',why:'No student ID',guess:'Dev Nair. Weak: name only',need:'Transaction number from payer',owner:'Operations'}],
+problems:[],log:[{who:'System',t:'Sample day',m:'Added nine payments. Accepted 1 and 3. Took off 8. Ignored 4 as a repeat.'}]});
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!db||!db.pays)db=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const log=(who,m)=>{db.log.unshift({who,m,t:new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})});save()};
+const rs=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const STATE={paid:['Counted','go'],ignored:['Repeat, ignored',''],open:['Needs a check','wait'],review:['Waiting for Finance','wait'],closed:['Not found, closed','no']};
+const tag=p=>`<span class="tag ${STATE[p.state][1]}">${STATE[p.state][0]}</span>`;
+const paidBy=s=>db.pays.filter(p=>p.state==='paid').reduce((t,p)=>t+(p.alloc[s]||0),0);
+const options=sel=>'<option value="">Choose a student</option>'+Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v} (${k})</option>`).join('');
+const reset=()=>{db=seed();save();location.reload()};
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){db=JSON.parse(e.newValue);window.draw&&draw()}});
+addEventListener('DOMContentLoaded',()=>{const b=$('#reset');if(b)b.onclick=()=>confirm('Start again with the sample data?')&&reset()});

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Student page: fee wireframe</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<div class="demo">Wireframe with sample data. Nothing here is real.<a href="index.html">Home</a><a href="student.html">Student page</a><a href="staff.html">Staff page</a><button id="reset">Start again</button></div><main id="main">
+</main><dialog id="dlg"></dialog><script src="app.js"></script><script>
+let me='S103',note='';
+const dlg=$('#dlg');
+function draw(){
+ const paid=paidBy(me),full=FEE.admission+FEE.tuition,left=Math.max(0,full-paid),extra=Math.max(0,paid-full);
+ const adm=Math.min(paid,FEE.admission),tui=Math.min(Math.max(0,paid-adm),FEE.tuition);
+ const wait=db.pays.filter(p=>p.claim===me&&p.state==='open'),sum=wait.reduce((t,p)=>t+p.amt,0);
+ const mine=db.pays.filter(p=>(p.alloc&&p.alloc[me]&&p.state==='paid')||p.claim===me);
+ const back=mine.some(p=>p.amt<0);
+ $('#main').innerHTML=`<div class="row spread"><div><h1>${ST[me]}</h1><p class="dim">Student ID ${me}</p></div><label>View as<select class="pick" id="who">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===me?' selected':''}>${v}</option>`).join('')}</select></label></div>
+ ${note?`<p class="msg" role="status">${esc(note)}</p>`:''}
+ <div class="row"><button id="tell">Tell us about a payment</button><button class="alt" id="prob">Report a problem</button></div>
+ <div class="grid"><div class="stat">You still owe<b>${rs(left)}</b></div><div class="stat">Confirmed as paid<b>${rs(paid)}</b></div><div class="stat">Being checked, not counted yet<b>${rs(sum)}</b></div></div>
+ ${extra?`<p class="msg">You paid ${rs(extra)} extra. We saved it for you.</p>`:''}
+ <div class="card"><h2>Fees</h2><div class="bar" role="img" aria-label="${rs(paid)} paid of ${rs(full)}"><span style="flex:${Math.max(paid,1)}"></span><span style="flex:${Math.max(left,1)}"></span></div><p>Paid ${rs(paid)} of ${rs(full)}</p>
+ <div class="wrap"><table><tr><th>Fee</th><th>Total</th><th>Paid</th><th>Left to pay</th></tr><tr><td>Admission fee</td><td>${rs(FEE.admission)}</td><td>${rs(adm)}</td><td>${rs(FEE.admission-adm)}</td></tr><tr><td>Course fee (tuition)</td><td>${rs(FEE.tuition)}</td><td>${rs(tui)}</td><td>${rs(FEE.tuition-tui)}</td></tr></table></div><p class="dim">We pay off the admission fee first. Fee amounts are made up.</p></div>
+ <div class="card"><h2>Payment history</h2><div class="wrap"><table><tr><th>Payment</th><th>Amount</th><th>Status</th><th>Receipt</th></tr>${mine.length?mine.map(p=>{const c=p.state==='paid',a=c?p.alloc[me]:p.amt;return `<tr><td>${esc(p.how)}</td><td>${rs(a)}</td><td>${c?(a<0?'<span class="tag no">Bank took this back</span>':'<span class="tag go">Confirmed</span>'):p.state==='closed'?'<span class="tag no">Not found in the bank</span>':'<span class="tag wait">Being checked</span>'}</td><td>${!c?'Not yet':back&&a>0&&p.id===3?'Old receipt, replaced':`<button class="alt" data-r="${p.id}">See receipt</button>`}</td></tr>`}).join(''):'<tr><td colspan="4">No payments yet.</td></tr>'}</table></div></div>
+ ${db.problems.some(x=>x.s===me)?`<div class="card"><h2>Problems you reported</h2><ul>${db.problems.filter(x=>x.s===me).map(x=>`<li>${esc(x.m)} <span class="tag ${x.done?'go':'wait'}">${x.done?'Solved':'Staff are checking'}</span></li>`).join('')}</ul></div>`:''}`;
+ $('#who').onchange=e=>{me=e.target.value;note='';draw()};$('#tell').onclick=tell;$('#prob').onclick=prob;
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>receipt(+b.dataset.r));
+}
+const close='<button type="button" class="alt" onclick="dlg.close()">Close</button>';
+function tell(){dlg.innerHTML=`<form id="f"><h2>Tell us about a payment</h2><p class="dim">This helps us look for it. It does not count until the bank confirms it.</p><label>Amount in rupees<input name="a" type="number" min="1" max="1000000" required></label><label>How did you pay?<select name="h"><option>UPI (phone payment)</option><option>Bank transfer</option><option>Cash at a centre</option></select></label><label>Transaction number (use a made-up one)<input name="t" maxlength="40" placeholder="Example: TEST123"></label><div class="row"><button>Send</button>${close}</div></form>`;dlg.showModal();
+ $('#f').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),a=+d.get('a'),t=d.get('t').trim(),cash=d.get('h').startsWith('Cash');if(t&&db.pays.some(p=>p.txn===t)){dlg.close();note='You already told us about this payment.';return draw()}
+ db.pays.push({id:Math.max(...db.pays.map(p=>p.id))+1,amt:a,how:d.get('h'),says:'Told to us by '+ST[me]+'.'+(t?' Transaction number: '+t+'.':' No transaction number.'),txn:t,bank:false,cash,claim:me,state:'open',why:cash?'Cash is not confirmed':'Bank has no record',guess:ST[me]+' told us',need:cash?'Proof of deposit':'A matching bank record',owner:cash?'Finance':'Operations'});log(ST[me],'Told us about a payment of '+rs(a)+'.');dlg.close();note='Thank you. We are checking this payment.';draw()}}
+function prob(){dlg.innerHTML=`<form id="f"><h2>Report a problem</h2><label>What is wrong?<textarea name="m" rows="3" maxlength="300" required></textarea></label><div class="row"><button>Send</button>${close}</div></form>`;dlg.showModal();
+ $('#f').onsubmit=e=>{e.preventDefault();const m=new FormData(e.target).get('m').trim();if(!m)return;db.problems.push({s:me,m,done:false});log(ST[me],'Reported a problem: '+m);dlg.close();note='We got your message. Staff will check it.';draw()}}
+function receipt(id){const p=db.pays.find(x=>x.id===id),neg=p.amt<0,base=neg?paidBy(me):p.alloc[me];dlg.innerHTML=`<h2>${neg?'New receipt':'Receipt'} (sample)</h2><p><b>Student:</b> ${ST[me]} (${me})</p><p><b>${neg?'Total paid now':'Amount paid'}:</b> ${rs(base)}</p>${neg?'<p>This replaces the old receipt, because the bank took back '+rs(5000)+'.</p>':''}<p class="dim">Sample only. This is not a real receipt.</p><div>${close}</div>`;dlg.showModal()}
+draw();
+</script></body></html>
