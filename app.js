@@ -13,16 +13,17 @@ const seed=()=>({pays:[
 mis:[],
 people:[{n:'Asha',team:'Operations',right:'suggest'},{n:'Ravi',team:'Operations',right:'suggest'},{n:'Neha',team:'Finance',right:'approve'},{n:'Kiran',team:'Finance',right:'approve'},{n:'Sam',team:'Admin',right:'view'}],
 changes:[
-{t:'Sample day, 4 pm',pay:3,type:'Correction',before:{S103:15000},after:{S102:15000},why:'A caller said it was for Rohan.',proof:'Phone call only',by:'Ravi (Operations)',ok:'Neha (Finance)',res:'Refused',note:'The bank’s note says Zara’s ID'},
-{t:'Sample day, 10 am',pay:8,type:'Bank took money back',before:{S103:15000},after:{S103:10000},why:'Linked to Payment 3.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'},
-{t:'Sample day, 10 am',pay:3,type:'Allocation',before:{},after:{S103:15000},why:'The note has Zara’s ID.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'},
-{t:'Sample day, 10 am',pay:1,type:'Allocation',before:{},after:{S101:10000},why:'The note has Ananya’s ID.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'}],
-log:[{who:'System',t:'Sample day',m:'Added nine payments. Accepted 1 and 3. Took off 8. Ignored 4 as a repeat.'}]});
+{t:'Thursday, 4 pm',pay:3,type:'Correction',before:{S103:15000},after:{S102:15000},why:'A caller said it was for Rohan.',proof:'Phone call only',by:'Ravi (Operations)',ok:'Neha (Finance)',res:'Refused',note:'The bank’s note says Zara’s ID'},
+{t:'Wednesday, 10 am',pay:8,type:'Bank took money back',before:{S103:15000},after:{S103:10000},why:'Linked to Payment 3.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'},
+{t:'Wednesday, 10 am',pay:3,type:'Allocation',before:{},after:{S103:15000},why:'The note has Zara’s ID.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'},
+{t:'Wednesday, 10 am',pay:1,type:'Allocation',before:{},after:{S101:10000},why:'The note has Ananya’s ID.',proof:'Bank record',by:'System',ok:'Not needed',res:'Done'}],
+log:[{who:'System',t:'Wednesday, 10 am',m:'Added nine payments. Accepted 1 and 3. Took off 8. Ignored 4 as a repeat.'}]});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!db||!db.pays)db=seed();
 /* Saved data keeps its progress but gets the newest wording. */
 seed().pays.forEach(s=>{const p=db.pays.find(x=>x.id===s.id);if(p)for(const k of ['why','guess','need'])if(s[k])p[k]=s[k]});
+for(const x of [...db.changes,...db.log])if(/^Sample day/.test(x.t))x.t=/4 pm/.test(x.t)?'Thursday, 4 pm':'Wednesday, 10 am';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
-const now=()=>new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const now=()=>new Date().toLocaleString('en-IN',{weekday:'long',hour:'numeric',minute:'2-digit'});
 const log=(who,m)=>{db.log.unshift({who,m,t:now()});save()};
 const names=a=>a&&Object.keys(a).length?Object.entries(a).map(([k,v])=>ST[k].split(' ')[0]+' '+rs(v)).join('<br>'):'No student';
 const rs=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN');
@@ -31,6 +32,10 @@ const day=d=>esc(new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',
 const $=s=>document.querySelector(s);
 const STATE={paid:['Counted as paid','go'],ignored:['Same payment again, ignored',''],open:['Staff must check this','wait'],review:['Waiting for approval','wait'],closed:['Not found in the bank, closed','no']};
 const tag=p=>`<span class="tag ${STATE[p.state][1]}">${p.state==='paid'&&p.amt<0?'Taken off the amount paid':STATE[p.state][0]}</span>`;
+/* The six steps every payment goes through. stepOf says where a payment is now. */
+const STEPS=['Payment comes in','Is it a new payment?','Is the money in the bank?','Do we know the student?','Is it approved, if needed?','Counted as paid'];
+const stepOf=p=>p.state==='ignored'?2:p.state==='closed'?3:p.fix||p.state==='review'?5:p.state==='paid'?6:p.bank?4:3;
+const mini=p=>{const n=stepOf(p);return `<span class="mini" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${i+1<n?'go':i+1===n?'now':''}"></i>`).join('')}</span><span class="dim">${p.fix?'Correction stuck':p.state==='closed'?'Stopped':'Stuck'} at step ${n} of 6: ${STEPS[n-1]}</span>`};
 const paidBy=s=>db.pays.filter(p=>p.state==='paid').reduce((t,p)=>t+(p.alloc[s]||0),0);
 const options=sel=>'<option value="">Choose a student</option>'+Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v} (${k})</option>`).join('');
 const reset=()=>{db=seed();save();location.reload()};
