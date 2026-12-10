@@ -44,3 +44,11 @@ h1,h2,h3{word-spacing:.12em}input,select,textarea{font-weight:400}.card .card{bo
 .mini{display:flex;gap:3px;margin:8px 0 4px;max-width:170px}.mini i{flex:1;height:6px;background:var(--bg-subtle)}.mini i.go{background:var(--verdict-go-text)}.mini i.now{background:var(--accent-primary)}.mini+.dim{font-size:14px}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr);gap:30px}.flow>li+li::before{content:"↓";left:14px;top:-24px}.whole>li:nth-child(n+3)::after{left:36px;top:-24px}.whole>li>.fb{min-height:0}}
 .chips .dim{flex-basis:100%}
+/* Action needed from the person who is looking */
+.turn{border:1px solid var(--border-subtle);border-left:6px solid #8A8A83;background:var(--bg-subtle);padding:16px 20px;display:grid;gap:4px}.turn b{font:700 20px/1.25 var(--font-display);word-spacing:.12em}.turn.me{background:var(--accent-soft);border-color:var(--accent-primary)}
+.tag.me{background:var(--accent-primary);color:#111}.card.mine{border:2px solid var(--accent-primary)}td .tag{margin-bottom:4px}
+tr:has(td .tag.me) td{background:var(--accent-soft)}tr:has(td .tag.me) td:first-child{box-shadow:inset 5px 0 0 var(--accent-primary);padding-left:14px}td:first-child{padding-left:14px}th:first-child{padding-left:14px}tr:has(.tag.me) td:last-child{padding-right:12px}
+td button:not(.alt){font-size:15px;padding:8px 14px;white-space:nowrap;background:var(--accent-primary);color:#111}td button:not(.alt):hover{background:var(--accent-secondary);color:#fff}
+button.alt.chip.me{background:var(--accent-primary);border-color:var(--accent-primary);color:#111}button.alt.chip.me:hover{background:var(--accent-secondary);color:#fff}
+.staff .stat:first-child{background:var(--bg-surface);border-color:var(--border-subtle);border-top-color:var(--accent-secondary)}
+.flow:not(.whole) .fb.now{border-color:var(--verdict-reconsider-text);background:var(--verdict-reconsider-bg)}.flow:not(.whole) .fb.now .fl{color:var(--verdict-reconsider-text)}.mini i.now{background:#D98A1F}
