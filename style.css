@@ -54,3 +54,4 @@ button.alt.chip.me{background:var(--accent-primary);border-color:var(--accent-pr
 .flow:not(.whole) .fb.now{border-color:var(--verdict-reconsider-text);background:var(--verdict-reconsider-bg)}.flow:not(.whole) .fb.now .fl{color:var(--verdict-reconsider-text)}.mini i.now{background:#D98A1F}
 #main .card>form:not(.card){display:grid;gap:14px}
 .hist{list-style:none;padding:0}.hist li{display:grid;grid-template-columns:250px 1fr;gap:4px 20px;padding:11px 0;border-top:1px solid var(--border-subtle)}.when{font:400 14px/1.6 var(--font-mono);color:var(--text-secondary)}@media(max-width:700px){.hist li{grid-template-columns:1fr}}
+main>.row.spread:first-child>div{flex:1 1 180px}
