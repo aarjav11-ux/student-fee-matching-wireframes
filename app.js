@@ -16,6 +16,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const log=(who,m)=>{db.log.unshift({who,m,t:new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})});save()};
 const rs=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=d=>esc(new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}));
 const $=s=>document.querySelector(s);
 const STATE={paid:['Counted','go'],ignored:['Repeat, ignored',''],open:['Needs a check','wait'],review:['Waiting for Finance','wait'],closed:['Not found, closed','no']};
 const tag=p=>`<span class="tag ${STATE[p.state][1]}">${STATE[p.state][0]}</span>`;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Staff page: fee wireframe</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700&display=swap"><link rel="stylesheet" href="style.css?v=2"></head><body>
 <div class="demo">Wireframe with sample data. Nothing here is real.<a href="index.html">Home</a><a href="student.html">Student page</a><a href="staff.html">Staff page</a><button id="reset">Start again</button></div><main id="main">
-</main><script src="app.js"></script><script>
+</main><dialog id="pic"></dialog><script src="app.js?v=2"></script><script>
 let role='Operations',tab='todo',open=null,note='',bad=false;
 const get=id=>db.pays.find(p=>p.id===id);
 const say=(m,b)=>{note=m;bad=!!b;draw()};
@@ -34,13 +34,14 @@ function detail(p){
  else if(!p.bank)act=role==='Operations'?'<p>A screenshot or message is not proof. We can only count money that is in the bank.</p><div class="row"><button id="ask">Ask the student</button><button class="alt" id="chk">Check the bank again</button><button class="alt" id="end">Close as not found</button></div>':'<p>Operations is checking with the student.</p>';
  else act=role==='Operations'?`<div class="row"><button class="alt" id="ask">Ask payer for the transaction number</button></div><form id="sug" class="card"><label>Student<select name="s" required>${options()}</select></label><label>What proof do you have?<input name="p" maxlength="120" placeholder="Example: payer sent the transaction number" required></label><button>Send to Finance</button><p class="dim">A matching name is not enough.</p></form>`:'<p>Operations must find the student first. Then you can approve.</p>';
  return `<div class="row"><button class="alt" id="back">Back to the list</button></div><div class="row spread"><h2>Payment ${p.id}: ${rs(p.amt)}</h2><div class="row"><span>Has the money arrived? <b>${p.bank?'Yes':'Not yet'}</b></span><span>Is the student known? <b>${known?'Yes':'Not yet'}</b></span>${tag(p)}</div></div>
- <div class="grid"><div class="card"><h3>1. What the record says</h3><p><b>Type:</b> ${esc(p.how)}</p><p>${esc(p.says)}</p></div><div class="card"><h3>2. Which student?</h3><p>${known?Object.entries(p.alloc).map(([k,v])=>`${ST[k]}: ${rs(v)}`).join('<br>'):esc(p.guess||'None')}</p></div><div class="card"><h3>3. What to do</h3>${act}</div></div>
+ <div class="grid"><div class="card"><h3>1. What the record says</h3><p><b>Type:</b> ${esc(p.how)}</p><p>${esc(p.says)}</p>${p.date?`<p><b>Date paid:</b> ${day(p.date)}</p>`:''}${p.claim&&p.id>9||p.shot?(p.shot?`<p><b>Student’s picture</b> (not proof):</p><a href="#" id="big"><img class="shot" src="${esc(p.shot)}" alt="Picture sent by the student. Select to make it bigger."></a>`:'<p><b>Picture:</b> none</p>'):''}</div><div class="card"><h3>2. Which student?</h3><p>${known?Object.entries(p.alloc).map(([k,v])=>`${ST[k]}: ${rs(v)}`).join('<br>'):esc(p.guess||'None')}</p></div><div class="card"><h3>3. What to do</h3>${act}</div></div>
  <div class="card"><h3>4. What happened so far</h3><ul>${(p.hist||['Payment was added.']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
 }
 function did(p,m){(p.hist=p.hist||['Payment was added.']).push(role+': '+m);log(role,'Payment '+p.id+': '+m)}
 function wire(p){
  const on=(s,f,ev='onclick')=>{const e=$(s);if(e)e[ev]=x=>{x.preventDefault();f(x.target.tagName==='FORM'?new FormData(x.target):null)}};
  on('#back',()=>{open=null;note='';draw()});
+ const bg=$('#big');if(bg)bg.onclick=e=>{e.preventDefault();$('#pic').innerHTML=`<img src="${esc(p.shot)}" alt="Picture sent by the student" style="max-width:100%"><p class="dim">This is only a hint. Check the bank.</p><button class="alt" onclick="document.querySelector('#pic').close()">Close</button>`;$('#pic').showModal()};
  on('#ask',()=>{did(p,'Asked for the transaction number.');say('We asked for the transaction number.')});
  on('#chk',()=>{did(p,'Checked the bank. Still not there.');say('Still not in the bank’s list.',true)});
  on('#end',()=>{p.state='closed';did(p,'Closed as not found.');say('Closed. The student’s fee did not change.')});
