@@ -32,3 +32,5 @@ td button.alt{white-space:nowrap;padding:7px 12px}
 @media(max-width:600px){main{padding:26px 16px 48px}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 h1,h2,h3{word-spacing:.12em}input,select,textarea{font-weight:400}.card .card{border:0;padding:0}dialog>*+*{margin-top:12px}
+.stat strong{display:block;color:var(--text-primary);font-weight:600;margin-bottom:8px}.stat{display:flex;flex-direction:column}td:first-child b{white-space:nowrap}
+@media(min-width:900px){.tag{white-space:normal}}
